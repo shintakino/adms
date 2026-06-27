@@ -1,0 +1,316 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+
+:root {
+  /* Fonts */
+  --font-heading: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  /* Premium HSL Color Palette (Sleek Dark Mode default, adaptive Light Mode) */
+  --bg-primary: 224 25% 10%;      /* Deep space blue-grey */
+  --bg-secondary: 224 25% 14%;    /* Dark slate panel */
+  --bg-tertiary: 224 25% 18%;     /* Lighter slate for active items/cards */
+  
+  --text-primary: 220 30% 96%;    /* Off-white */
+  --text-secondary: 215 15% 75%;  /* Soft muted grey */
+  --text-muted: 215 12% 55%;      /* Dimmed placeholder/meta */
+
+  --primary: 200 100% 50%;        /* Electric Aero Cyan */
+  --primary-rgb: 0, 191, 255;
+  --primary-hover: 195 100% 45%;
+  --secondary: 260 90% 65%;       /* Cosmic Purple */
+  --secondary-hover: 260 90% 55%;
+
+  --accent-cyan: 190 100% 50%;
+  --accent-indigo: 235 90% 65%;
+  --accent-emerald: 150 80% 50%;  /* Success ARR */
+  --accent-rose: 350 80% 55%;     /* Failure DEP/Cancel */
+  --accent-amber: 35 90% 55%;     /* Warning/Notam */
+
+  --border-color: 224 25% 20%;    /* Thin border slate */
+  --border-glow: 200 100% 50% / 0.15;
+
+  /* UI Tokens */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.2);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.5);
+  --shadow-glow: 0 0 15px hsla(var(--primary), 0.25);
+
+  --transition-fast: 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-normal: 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-slow: 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Light Theme overrides if needed (optional class) */
+[data-theme='light'] {
+  --bg-primary: 220 20% 97%;
+  --bg-secondary: 0 0% 100%;
+  --bg-tertiary: 220 20% 92%;
+  
+  --text-primary: 224 25% 12%;
+  --text-secondary: 224 15% 35%;
+  --text-muted: 224 12% 55%;
+  
+  --primary: 200 100% 40%;
+  --primary-hover: 200 100% 35%;
+  --secondary: 260 85% 55%;
+  --border-color: 220 15% 85%;
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.12);
+  --shadow-glow: 0 0 15px hsla(var(--primary), 0.1);
+}
+
+/* Global Reset */
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+  scrollbar-width: thin;
+  scrollbar-color: hsla(var(--text-muted), 0.3) transparent;
+}
+
+body {
+  font-family: var(--font-body);
+  color: rgb(var(--text-primary));
+  background-color: hsl(var(--bg-primary));
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  display: flex;
+  flex-direction: column;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: hsl(var(--text-primary));
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+  transition: all var(--transition-fast);
+}
+
+/* Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: hsla(var(--text-muted), 0.3);
+  border-radius: var(--radius-sm);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: hsla(var(--text-muted), 0.5);
+}
+
+/* Glassmorphism & Card Utilities */
+.glass-panel {
+  background: hsla(var(--bg-secondary), 0.65);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid hsla(var(--border-color), 0.5);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+}
+
+.glass-card {
+  background: hsla(var(--bg-tertiary), 0.4);
+  backdrop-filter: blur(8px);
+  border: 1px solid hsla(var(--border-color), 0.3);
+  border-radius: var(--radius-sm);
+  padding: 1.25rem;
+  transition: transform var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.glass-card:hover {
+  border-color: hsla(var(--primary), 0.3);
+  box-shadow: var(--shadow-sm), var(--shadow-glow);
+  transform: translateY(-2px);
+}
+
+/* Inputs & Form styling */
+.form-group {
+  margin-bottom: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.form-label {
+  font-family: var(--font-heading);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: hsl(var(--text-secondary));
+  letter-spacing: 0.02em;
+}
+
+.form-control {
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  padding: 0.75rem 1rem;
+  background-color: hsla(var(--bg-tertiary), 0.7);
+  border: 1px solid hsl(var(--border-color));
+  border-radius: var(--radius-sm);
+  color: hsl(var(--text-primary));
+  transition: all var(--transition-fast);
+  outline: none;
+}
+
+.form-control:focus {
+  border-color: hsl(var(--primary));
+  box-shadow: 0 0 0 3px hsla(var(--primary), 0.15);
+  background-color: hsl(var(--bg-tertiary));
+}
+
+.form-control::placeholder {
+  color: hsl(var(--text-muted));
+}
+
+/* Buttons */
+.btn {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 0.95rem;
+  padding: 0.75rem 1.5rem;
+  border-radius: var(--radius-sm);
+  border: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  transition: all var(--transition-fast);
+  text-align: center;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--accent-cyan)));
+  color: #030712;
+  box-shadow: 0 4px 14px hsla(var(--primary), 0.3);
+}
+
+.btn-primary:hover {
+  filter: brightness(1.15);
+  box-shadow: 0 6px 20px hsla(var(--primary), 0.45);
+  transform: translateY(-1px);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+}
+
+.btn-secondary {
+  background-color: hsla(var(--bg-tertiary), 0.8);
+  border: 1px solid hsl(var(--border-color));
+  color: hsl(var(--text-primary));
+}
+
+.btn-secondary:hover {
+  background-color: hsl(var(--bg-tertiary));
+  border-color: hsla(var(--text-secondary), 0.4);
+  transform: translateY(-1px);
+}
+
+/* Custom Table for Movements & Reports */
+.table-container {
+  overflow-x: auto;
+  border-radius: var(--radius-md);
+  border: 1px solid hsl(var(--border-color));
+  background: hsla(var(--bg-secondary), 0.5);
+  backdrop-filter: blur(10px);
+}
+
+.custom-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.9rem;
+}
+
+.custom-table th {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  background-color: hsla(var(--bg-tertiary), 0.8);
+  color: hsl(var(--text-secondary));
+  padding: 1rem;
+  border-bottom: 2px solid hsl(var(--border-color));
+  white-space: nowrap;
+}
+
+.custom-table td {
+  padding: 0.875rem 1rem;
+  border-bottom: 1px solid hsla(var(--border-color), 0.5);
+  color: hsl(var(--text-primary));
+  vertical-align: middle;
+}
+
+.custom-table tr:hover {
+  background-color: hsla(var(--bg-tertiary), 0.3);
+}
+
+/* Badges for flight classification and statuses */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.625rem;
+  border-radius: var(--radius-xl);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.badge-arr {
+  background-color: hsla(var(--accent-emerald), 0.15);
+  color: hsl(var(--accent-emerald));
+  border: 1px solid hsla(var(--accent-emerald), 0.3);
+}
+
+.badge-dep {
+  background-color: hsla(var(--accent-rose), 0.15);
+  color: hsl(var(--accent-rose));
+  border: 1px solid hsla(var(--accent-rose), 0.3);
+}
+
+.badge-regular {
+  background-color: hsla(var(--accent-indigo), 0.15);
+  color: hsl(var(--accent-indigo));
+  border: 1px solid hsla(var(--accent-indigo), 0.3);
+}
+
+.badge-warning {
+  background-color: hsla(var(--accent-amber), 0.15);
+  color: hsl(var(--accent-amber));
+  border: 1px solid hsla(var(--accent-amber), 0.3);
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { transform: translateY(12px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.anim-fade-in {
+  animation: fadeIn var(--transition-normal) forwards;
+}
+
+.anim-slide-up {
+  animation: slideUp var(--transition-normal) forwards;
+}
