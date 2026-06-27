@@ -36,20 +36,24 @@ async function main() {
 
   const dvoAirport = seededAirports.find(a => a.iataCode === "DVO");
 
-  // 2. Parse and Seed Airlines from AIRLINE DATA.xlsx
-  console.log("🏢 Parsing and Seeding Airlines from AIRLINE DATA.xlsx...");
-  const airlinesPath = path.join(process.cwd(), "AIRLINE DATA.xlsx");
-  const airlinesWorkbook = new ExcelJS.Workbook();
-  await airlinesWorkbook.xlsx.readFile(airlinesPath);
+  // 2. Parse and Seed Airlines from Aircraft Movement Daily Monitoring Sytem.xlsx
+  console.log("🏢 Parsing and Seeding Airlines from Aircraft Movement Daily Monitoring Sytem.xlsx...");
+  const formsPath = path.join(process.cwd(), "Aircraft Movement Daily Monitoring Sytem.xlsx");
+  const formsWorkbook = new ExcelJS.Workbook();
+  await formsWorkbook.xlsx.readFile(formsPath);
 
-  const airlineDbSheet = airlinesWorkbook.getWorksheet("Airline Database");
+  const airlineDbSheet = formsWorkbook.getWorksheet("Airline Database");
   const seededAirlines: any[] = [];
 
   if (airlineDbSheet) {
     // Columns: Airline Company | Airline ID
+    const airlineRows: any[] = [];
+    airlineDbSheet.eachRow({ includeEmpty: false }, (row, rowNumber) => {
+      if (rowNumber > 1) airlineRows.push(row);
+    });
+
     let rowCount = 0;
-    airlineDbSheet.eachRow({ includeEmpty: false }, async (row, rowNumber) => {
-      if (rowNumber === 1) return; // Skip header
+    for (const row of airlineRows) {
       const nameVal = row.getCell(1).text?.trim();
       const codeVal = row.getCell(2).text?.trim();
 
@@ -90,7 +94,7 @@ async function main() {
         seededAirlines.push(airline);
         rowCount++;
       }
-    });
+    }
     console.log(`✓ Seeded ${rowCount} airlines from Excel.`);
   } else {
     console.log("⚠️ 'Airline Database' sheet not found in Excel, seeding basic fallbacks...");
@@ -143,15 +147,18 @@ async function main() {
 
   // 4. Seed Aircraft Registries
   console.log("🛩️ Seeding Aircraft Registry...");
-  const registrySheet = airlinesWorkbook.getWorksheet("Aircraft_Registry_Database");
+  const registrySheet = formsWorkbook.getWorksheet("Aircraft_Registry_Database");
   let aircraftCount = 0;
 
   if (registrySheet && seededAirlines.length > 0 && seededTypes.length > 0) {
-    // Columns: Aircraft Registry | Aircraft Type
-    registrySheet.eachRow({ includeEmpty: false }, async (row, rowNumber) => {
-      if (rowNumber === 1) return; // Skip header
+    const registryRows: any[] = [];
+    registrySheet.eachRow({ includeEmpty: false }, (row, rowNumber) => {
+      if (rowNumber > 1) registryRows.push(row);
+    });
+
+    for (const row of registryRows) {
       const registryVal = row.getCell(1).text?.trim();
-      const typeCodeVal = row.getCell(2).text?.trim();
+      const typeCodeVal = row.getCell(2).text?.trim() || "A320";
 
       if (registryVal && typeCodeVal) {
         // Find match type
@@ -197,7 +204,7 @@ async function main() {
           .onConflictDoNothing();
         aircraftCount++;
       }
-    });
+    }
     console.log(`✓ Seeded ${aircraftCount} aircraft registries.`);
   } else {
     console.log("⚠️ 'Aircraft_Registry_Database' sheet not found in Excel, skipping.");
@@ -205,18 +212,23 @@ async function main() {
 
   // 5. Seed Support Info (Bays, Gates, Pilots) from Support_Sheet
   console.log("👤 Seeding Pilots and Support Data from Support_Sheet...");
-  const supportSheet = airlinesWorkbook.getWorksheet("Support_Sheet");
+  const supportSheet = formsWorkbook.getWorksheet("Support_Sheet");
 
   if (supportSheet && seededAirlines.length > 0) {
     let pilotCount = 0;
-    // We will extract pilot names from column 4
-    supportSheet.eachRow({ includeEmpty: false }, async (row, rowNumber) => {
+    const supportRows: any[] = [];
+    supportSheet.eachRow({ includeEmpty: false }, (row, rowNumber) => {
+      if (rowNumber > 1) supportRows.push(row);
+    });
+
+    let index = 2; // Keep track of relative row number for licenses
+    for (const row of supportRows) {
       // Pilot is in Column 4 (D)
       const pilotName = row.getCell(4).text?.trim();
-      if (pilotName && pilotName !== "Pilot" && rowNumber > 1) {
+      if (pilotName && pilotName !== "Pilot") {
         // Distribute pilots randomly among our main domestic airlines for realism
         const randomAirline = seededAirlines[Math.floor(Math.random() * Math.min(seededAirlines.length, 5))];
-        const licenseNo = `CAAP-PL-${10000 + rowNumber}`;
+        const licenseNo = `CAAP-PL-${10000 + index}`;
 
         await db
           .insert(schema.pilots)
@@ -226,13 +238,14 @@ async function main() {
             licenseType: "ATP",
             licenseExpiry: "2028-12-31",
             airlineId: randomAirline.id,
-            contactNumber: `+63 917 555 ${1000 + rowNumber}`,
+            contactNumber: `+63 917 555 ${1000 + index}`,
             status: "active"
           })
           .onConflictDoNothing();
         pilotCount++;
       }
-    });
+      index++;
+    }
     console.log(`✓ Seeded ${pilotCount} pilots.`);
   } else {
     console.log("⚠️ 'Support_Sheet' not found, seeding default pilots...");
